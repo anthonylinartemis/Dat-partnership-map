@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAT DeFi Partnership Map | Artemis Analytics</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;">
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    const partnerships = [
+      { dat: 'BTCS', datName: 'BTCS Inc', protocol: 'Aave', protocolType: 'Lending', token: 'ETH', announced: '2025-04-28', notes: 'First public company to integrate Aave; borrows USDT using ETH collateral; ~3% cost of capital' },
+      { dat: 'SBET', datName: 'SharpLink Gaming', protocol: 'Linea', protocolType: 'L2', token: 'ETH', announced: '2025-10-28', notes: 'Deployed $200M ETH on Consensys Linea zkEVM L2; member of Linea Consortium' },
+      { dat: 'SBET', datName: 'SharpLink Gaming', protocol: 'ether.fi', protocolType: 'Liquid Restaking', token: 'ETH', announced: '2025-10-28', notes: 'Restaking via ether.fi on Linea' },
+      { dat: 'SBET', datName: 'SharpLink Gaming', protocol: 'EigenCloud', protocolType: 'Restaking', token: 'ETH', announced: '2025-10-28', notes: 'Restaking rewards via EigenCloud AVSs' },
+      { dat: 'SBET', datName: 'SharpLink Gaming', protocol: 'Superstate', protocolType: 'Tokenization', token: 'ETH', announced: '2025-09-25', notes: 'Tokenized SBET equity on Ethereum via Opening Bell platform' },
+      { dat: 'ETHZ', datName: 'ETHZilla', protocol: 'ether.fi', protocolType: 'Liquid Restaking', token: 'ETH', announced: '2025-09-02', notes: 'Deployed $100M ETH to ether.fi' },
+      { dat: 'ETHZ', datName: 'ETHZilla', protocol: 'Puffer Finance', protocolType: 'Liquid Restaking', token: 'ETH', announced: '2025-09-25', notes: 'Deployed $47M ETH; 2 ETH validator bond' },
+      { dat: 'ETHZ', datName: 'ETHZilla', protocol: 'Liquidity.io', protocolType: 'Tokenization', token: 'ETH', announced: '2025-11-14', notes: '15% equity stake in Satschel' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'Sanctum', protocolType: 'Liquid Staking', token: 'SOL', announced: '2025-05-01', notes: 'Built dfdvSOL LST using Sanctum infrastructure' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'Fragmetric', protocolType: 'Restaking', token: 'SOL', announced: '2025-06-04', notes: 'dfdvSOL integrated; 1 of 5 LSTs supported' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'Drift Protocol', protocolType: 'Lending', token: 'SOL', announced: '2025-06-06', notes: 'dfdvSOL in Drift borrow/lend market ($1B deposits)' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'Exponent', protocolType: 'Yield', token: 'SOL', announced: '2025-06-10', notes: 'dfdvSOL in fixed-yield and leveraged yield farming vaults' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'Perena', protocolType: 'Stablecoin Yield', token: 'SOL', announced: '2025-12-04', notes: 'Minting USD* stablecoin; ~15% APY' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'Loopscale', protocolType: 'Lending', token: 'SOL', announced: '2025-11-18', notes: 'LOI for stablecoin/SOL yield via orderbook lending' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'Kamino Finance', protocolType: 'Lending', token: 'SOL', announced: '2025-05-01', notes: 'LOI to integrate dfdvSOL; largest DeFi lending on Solana' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'BONK', protocolType: 'Validator Partnership', token: 'SOL', announced: '2025-05-16', notes: 'First public company + memecoin validator partnership' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'dogwifhat (WIF)', protocolType: 'Validator Partnership', token: 'SOL', announced: '2025-06-24', notes: 'Operating dedicated WIF validator node' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'Harmonic', protocolType: 'Infrastructure', token: 'SOL', announced: '2025-12-01', notes: 'Block-building infrastructure for validator MEV' },
+      { dat: 'DFDV', datName: 'DeFi Development Corp', protocol: 'Kraken', protocolType: 'Tokenization', token: 'SOL', announced: '2025-06-23', notes: 'Tokenized DFDV stock (DFDVx) on Solana' },
+      { dat: 'FWDI', datName: 'Forward Industries', protocol: 'Sanctum', protocolType: 'Liquid Staking', token: 'SOL', announced: '2025-12-02', notes: 'Launched fwdSOL liquid staking token' },
+      { dat: 'FWDI', datName: 'Forward Industries', protocol: 'Superstate', protocolType: 'Tokenization', token: 'SOL', announced: '2025-12-18', notes: 'Tokenized FWDI equity on Solana via Opening Bell' },
+      { dat: 'FWDI', datName: 'Forward Industries', protocol: 'Kamino Finance', protocolType: 'Lending', token: 'SOL', announced: '2025-12-18', notes: 'FWDI tokenized shares accepted as collateral' },
+      { dat: 'FWDI', datName: 'Forward Industries', protocol: 'Pyth', protocolType: 'Oracle', token: 'SOL', announced: '2025-12-18', notes: 'Real-time price feeds for tokenized FWDI' },
+      { dat: 'FWDI', datName: 'Forward Industries', protocol: 'DoubleZero', protocolType: 'Infrastructure', token: 'SOL', announced: '2025-10-07', notes: 'Validator powered by DoubleZero infrastructure' },
+      { dat: 'FWDI', datName: 'Forward Industries', protocol: 'Galaxy Digital', protocolType: 'Trading', token: 'SOL', announced: '2025-09-08', notes: '$1.65B raise led by Galaxy; PropAMM backed by Galaxy' },
+      { dat: 'HSDT', datName: 'Solana Company', protocol: 'Helius', protocolType: 'Staking', token: 'SOL', announced: '2025-10-23', notes: 'Top 25 validator by stake' },
+      { dat: 'HSDT', datName: 'Solana Company', protocol: 'Twinstake', protocolType: 'Staking', token: 'SOL', announced: '2025-10-23', notes: 'Top 25 validator; staking, voting, reporting' },
+      { dat: 'HSDT', datName: 'Solana Company', protocol: 'Superstate', protocolType: 'Tokenization', token: 'SOL', announced: '2025-11-12', notes: 'Plans to tokenize HSDT shares on Opening Bell' },
+      { dat: 'HYPD', datName: 'Hyperion DeFi', protocol: 'Kinetiq', protocolType: 'Airdrop/Yield', token: 'HYPE', announced: '2025-12-04', notes: 'Received Kinetiq airdrop; Hyperliquid ecosystem yield' },
+      { dat: 'HYPD', datName: 'Hyperion DeFi', protocol: 'Native Markets', protocolType: 'Trading', token: 'HYPE', announced: '2025-12-04', notes: 'Partnership for trading infrastructure' },
+      { dat: 'HYPD', datName: 'Hyperion DeFi', protocol: 'Felix', protocolType: 'Perps', token: 'HYPE', announced: '2025-10-29', notes: 'Launch HIP-3 powered perpetual futures market' },
+      { dat: 'HYPD', datName: 'Hyperion DeFi', protocol: 'Credo', protocolType: 'Trading', token: 'HYPE', announced: '2025-09-16', notes: 'First HAUS agreement with proprietary trading firm' },
+    ];
+
+    const protocolCategories = {
+      'Liquid Staking': { color: '#22c55e', description: 'LSTs providing liquidity while staking' },
+      'Liquid Restaking': { color: '#10b981', description: 'Restaking for additional yield layers' },
+      'Restaking': { color: '#8b5cf6', description: 'Additional yield on staked assets' },
+      'Lending': { color: '#ec4899', description: 'DeFi lending & borrowing protocols' },
+      'Yield': { color: '#f59e0b', description: 'Yield optimization strategies' },
+      'Stablecoin Yield': { color: '#06b6d4', description: 'Stablecoin-specific yield protocols' },
+      'Validator Partnership': { color: '#14b8a6', description: 'Joint validators with ecosystem partners' },
+      'Staking': { color: '#059669', description: 'Native staking services' },
+      'Tokenization': { color: '#6366f1', description: 'Equity/asset tokenization platforms' },
+      'Infrastructure': { color: '#64748b', description: 'RPC, block building, MEV optimization' },
+      'L2': { color: '#3b82f6', description: 'Layer 2 network deployments' },
+      'Oracle': { color: '#a855f7', description: 'Price feeds and data providers' },
+      'Perps': { color: '#ef4444', description: 'Perpetual futures protocols' },
+      'Airdrop/Yield': { color: '#eab308', description: 'Ecosystem airdrops and rewards' },
+      'Trading': { color: '#f97316', description: 'Trading infrastructure' },
+    };
+
+    const tokens = ['All', 'ETH', 'SOL', 'HYPE'];
+    const tokenColors = { 'ETH': '#627eea', 'SOL': '#14f195', 'HYPE': '#a855f7' };
+
+    function DATPartnershipMap() {
+      const [selectedToken, setSelectedToken] = useState('All');
+      const [hoveredProtocol, setHoveredProtocol] = useState(null);
+      const [viewMode, setViewMode] = useState('category');
+
+      const filteredPartnerships = useMemo(() => partnerships.filter(p => selectedToken === 'All' || p.token === selectedToken), [selectedToken]);
+      const groupedByCategory = useMemo(() => {
+        const groups = {};
+        filteredPartnerships.forEach(p => {
+          if (!groups[p.protocolType]) groups[p.protocolType] = {};
+          if (!groups[p.protocolType][p.protocol]) groups[p.protocolType][p.protocol] = [];
+          groups[p.protocolType][p.protocol].push(p);
+        });
+        return groups;
+      }, [filteredPartnerships]);
+      const groupedByDAT = useMemo(() => {
+        const groups = {};
+        filteredPartnerships.forEach(p => {
+          if (!groups[p.dat]) groups[p.dat] = { name: p.datName, token: p.token, protocols: [] };
+          groups[p.dat].protocols.push(p);
+        });
+        return groups;
+      }, [filteredPartnerships]);
+      const protocolStats = useMemo(() => {
+        const stats = {};
+        filteredPartnerships.forEach(p => {
+          if (!stats[p.protocol]) stats[p.protocol] = { count: 0, dats: new Set() };
+          stats[p.protocol].count++;
+          stats[p.protocol].dats.add(p.dat);
+        });
+        return stats;
+      }, [filteredPartnerships]);
+      const uniqueDATs = useMemo(() => [...new Set(filteredPartnerships.map(p => p.dat))], [filteredPartnerships]);
+
+      const styles = {
+        container: { minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0f 0%, #12121a 50%, #0a0a0f 100%)', fontFamily: "'DM Sans', sans-serif", color: '#e4e4e7', padding: '32px' },
+        wrapper: { maxWidth: '1600px', margin: '0 auto' },
+        header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '28px', flexWrap: 'wrap', gap: '20px' },
+        logo: { background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', borderRadius: '8px', padding: '8px 12px', fontSize: '14px', fontWeight: '700', color: '#fff' },
+        title: { fontSize: '38px', fontWeight: '700', margin: 0, background: 'linear-gradient(135deg, #fff 0%, #a1a1aa 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' },
+        subtitle: { color: '#71717a', fontSize: '15px', margin: '8px 0 0 0' },
+        legendItem: { display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', fontSize: '12px' },
+        controlsRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' },
+        filterButtons: { display: 'flex', gap: '8px', flexWrap: 'wrap' },
+        filterButton: (isActive, token) => ({ padding: '10px 18px', borderRadius: '10px', border: isActive ? 'none' : '1px solid rgba(255,255,255,0.1)', background: isActive ? (token === 'All' ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : `linear-gradient(135deg, ${tokenColors[token]}dd, ${tokenColors[token]}99)`) : 'rgba(255,255,255,0.03)', color: isActive ? '#fff' : '#a1a1aa', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }),
+        tokenDot: (token) => ({ width: '10px', height: '10px', borderRadius: '50%', background: tokenColors[token] || '#6366f1' }),
+        viewToggle: { display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', padding: '4px' },
+        viewButton: (isActive) => ({ padding: '8px 16px', borderRadius: '8px', border: 'none', background: isActive ? 'rgba(255,255,255,0.1)' : 'transparent', color: isActive ? '#fff' : '#71717a', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }),
+        statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '28px' },
+        statCard: { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '14px', padding: '20px', textAlign: 'center' },
+        statLabel: { fontSize: '12px', color: '#71717a', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' },
+        statValue: { fontSize: '32px', fontWeight: '700', background: 'linear-gradient(135deg, #fff, #a1a1aa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' },
+        mainGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '20px', marginBottom: '32px' },
+        categoryCard: { background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '16px', padding: '20px' },
+        categoryHeader: { display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' },
+        categoryBar: (color) => ({ width: '4px', height: '40px', borderRadius: '2px', background: color || '#6366f1' }),
+        categoryTitle: { margin: 0, fontSize: '16px', fontWeight: '600', color: '#fff' },
+        categoryDescription: { margin: '4px 0 0 0', fontSize: '12px', color: '#71717a' },
+        protocolCard: (isHovered) => ({ background: isHovered ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '14px', position: 'relative' }),
+        concentrationDot: { position: 'absolute', top: '8px', right: '8px', width: '8px', height: '8px', borderRadius: '50%', background: '#22c55e' },
+        protocolHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' },
+        protocolName: { fontWeight: '600', fontSize: '14px', color: '#fff' },
+        protocolCount: { fontSize: '11px', color: '#71717a', background: 'rgba(255,255,255,0.05)', padding: '3px 8px', borderRadius: '10px' },
+        datPillsContainer: { display: 'flex', flexWrap: 'wrap', gap: '6px' },
+        datPill: (token) => ({ display: 'flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '6px', background: `${tokenColors[token]}15`, border: `1px solid ${tokenColors[token]}30`, fontSize: '11px', fontWeight: '500', color: tokenColors[token] }),
+        datDot: (token) => ({ width: '6px', height: '6px', borderRadius: '50%', background: tokenColors[token] }),
+        datCard: (token) => ({ background: 'rgba(255,255,255,0.02)', border: `1px solid ${tokenColors[token]}30`, borderRadius: '16px', padding: '20px', borderTop: `3px solid ${tokenColors[token]}` }),
+        datAvatar: (token) => ({ width: '44px', height: '44px', borderRadius: '12px', background: `${tokenColors[token]}20`, border: `1px solid ${tokenColors[token]}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: '700', color: tokenColors[token] }),
+        datTokenBadge: (token) => ({ marginLeft: 'auto', padding: '4px 10px', borderRadius: '6px', background: `${tokenColors[token]}20`, color: tokenColors[token], fontSize: '11px', fontWeight: '600' }),
+        protocolBadge: (color) => ({ background: `${color}15`, border: `1px solid ${color}30`, borderRadius: '8px', padding: '10px 14px', minWidth: '100px' }),
+        insightsSection: { background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '16px', padding: '24px', marginBottom: '24px' },
+        insightsTitle: { fontSize: '18px', fontWeight: '600', margin: '0 0 20px 0', color: '#fff' },
+        insightsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' },
+        insightCard: (accentColor) => ({ background: `${accentColor}08`, border: `1px solid ${accentColor}20`, borderRadius: '12px', padding: '18px', borderLeft: `3px solid ${accentColor}` }),
+        insightLabel: (color) => ({ fontSize: '11px', color: color, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px', fontWeight: '600' }),
+        insightValue: { fontSize: '20px', fontWeight: '700', color: '#fff', marginBottom: '4px' },
+        insightDetail: { fontSize: '12px', color: '#a1a1aa' },
+        footer: { textAlign: 'center', color: '#52525b', fontSize: '12px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.05)' },
+      };
+
+      return (
+        <div style={styles.container}>
+          <div style={styles.wrapper}>
+            <div style={styles.header}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}><span style={styles.logo}>ARTEMIS</span></div>
+                <h1 style={styles.title}>DAT DeFi Partnership Map</h1>
+                <p style={styles.subtitle}>Tracking DeFi protocol integrations across Digital Asset Treasury companies</p>
+              </div>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <div style={styles.legendItem}><div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#22c55e' }} /><span>Multi-DAT Protocol</span></div>
+              </div>
+            </div>
+
+            <div style={styles.controlsRow}>
+              <div style={styles.filterButtons}>
+                {tokens.map(token => (
+                  <button key={token} onClick={() => setSelectedToken(token)} style={styles.filterButton(selectedToken === token, token)}>
+                    {token !== 'All' && <div style={styles.tokenDot(token)} />}
+                    {token === 'All' ? 'All Tokens' : token}
+                  </button>
+                ))}
+              </div>
+              <div style={styles.viewToggle}>
+                <button onClick={() => setViewMode('category')} style={styles.viewButton(viewMode === 'category')}>By Category</button>
+                <button onClick={() => setViewMode('dat')} style={styles.viewButton(viewMode === 'dat')}>By DAT</button>
+              </div>
+            </div>
+
+            <div style={styles.statsGrid}>
+              {[{ label: 'Active DATs', value: uniqueDATs.length }, { label: 'Total Partnerships', value: filteredPartnerships.length }, { label: 'Categories', value: Object.keys(groupedByCategory).length }, { label: 'Unique Protocols', value: Object.keys(protocolStats).length }].map(stat => (
+                <div key={stat.label} style={styles.statCard}><div style={styles.statLabel}>{stat.label}</div><div style={styles.statValue}>{stat.value}</div></div>
+              ))}
+            </div>
+
+            {viewMode === 'category' ? (
+              <div style={styles.mainGrid}>
+                {Object.entries(groupedByCategory).map(([category, protocols]) => (
+                  <div key={category} style={styles.categoryCard}>
+                    <div style={styles.categoryHeader}>
+                      <div style={styles.categoryBar(protocolCategories[category]?.color)} />
+                      <div><h3 style={styles.categoryTitle}>{category}</h3><p style={styles.categoryDescription}>{protocolCategories[category]?.description}</p></div>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {Object.entries(protocols).map(([protocolName, dats]) => {
+                        const stats = protocolStats[protocolName];
+                        const isConcentrated = stats.dats.size >= 2;
+                        return (
+                          <div key={protocolName} onMouseEnter={() => setHoveredProtocol(protocolName)} onMouseLeave={() => setHoveredProtocol(null)} style={styles.protocolCard(hoveredProtocol === protocolName)}>
+                            {isConcentrated && <div style={styles.concentrationDot} />}
+                            <div style={styles.protocolHeader}><span style={styles.protocolName}>{protocolName}</span><span style={styles.protocolCount}>{stats.dats.size} DAT{stats.dats.size !== 1 ? 's' : ''}</span></div>
+                            <div style={styles.datPillsContainer}>
+                              {dats.map((dat, idx) => (<div key={idx} title={dat.notes} style={styles.datPill(dat.token)}><span style={styles.datDot(dat.token)} />{dat.dat}</div>))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div style={styles.mainGrid}>
+                {Object.entries(groupedByDAT).map(([datTicker, data]) => (
+                  <div key={datTicker} style={styles.datCard(data.token)}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                      <div style={styles.datAvatar(data.token)}>{datTicker.slice(0, 3)}</div>
+                      <div><h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: '#fff' }}>{datTicker}</h3><p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#71717a' }}>{data.name}</p></div>
+                      <div style={styles.datTokenBadge(data.token)}>{data.token}</div>
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                      {data.protocols.map((p, idx) => (
+                        <div key={idx} style={styles.protocolBadge(protocolCategories[p.protocolType]?.color || '#6366f1')} title={p.notes}>
+                          <div style={{ fontWeight: '600', color: '#fff', marginBottom: '2px' }}>{p.protocol}</div>
+                          <div style={{ fontSize: '10px', color: protocolCategories[p.protocolType]?.color || '#6366f1' }}>{p.protocolType}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div style={styles.insightsSection}>
+              <h2 style={styles.insightsTitle}>Key Insights</h2>
+              <div style={styles.insightsGrid}>
+                {(() => { const mostUsed = Object.entries(protocolStats).sort((a, b) => b[1].dats.size - a[1].dats.size)[0]; return mostUsed && mostUsed[1].dats.size >= 2 && (<div style={styles.insightCard('#22c55e')}><div style={styles.insightLabel('#22c55e')}>Highest Concentration</div><div style={styles.insightValue}>{mostUsed[0]}</div><div style={styles.insightDetail}>Used by {mostUsed[1].dats.size} DATs — {[...mostUsed[1].dats].join(', ')}</div></div>); })()}
+                {(() => { const datCategories = {}; filteredPartnerships.forEach(p => { if (!datCategories[p.dat]) datCategories[p.dat] = new Set(); datCategories[p.dat].add(p.protocolType); }); const mostDiverse = Object.entries(datCategories).sort((a, b) => b[1].size - a[1].size)[0]; return mostDiverse && (<div style={styles.insightCard('#8b5cf6')}><div style={styles.insightLabel('#8b5cf6')}>Most Diversified</div><div style={styles.insightValue}>{mostDiverse[0]}</div><div style={styles.insightDetail}>{mostDiverse[1].size} categories — {[...mostDiverse[1]].slice(0, 4).join(', ')}</div></div>); })()}
+                {(() => { const datCounts = {}; filteredPartnerships.forEach(p => { datCounts[p.dat] = (datCounts[p.dat] || 0) + 1; }); const mostActive = Object.entries(datCounts).sort((a, b) => b[1] - a[1])[0]; return mostActive && (<div style={styles.insightCard('#f59e0b')}><div style={styles.insightLabel('#f59e0b')}>Most Active</div><div style={styles.insightValue}>{mostActive[0]}</div><div style={styles.insightDetail}>{mostActive[1]} DeFi protocol partnerships</div></div>); })()}
+              </div>
+            </div>
+
+            <div style={styles.footer}>
+              <p style={{ margin: 0 }}>Data maintained by Artemis Analytics • Last updated: January 2026</p>
+              <p style={{ margin: '4px 0 0 0' }}>32 verified DeFi partnerships across 8 DATs</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<DATPartnershipMap />);
+  </script>
+</body>
+</html>
